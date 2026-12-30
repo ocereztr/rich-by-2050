@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rich by 2050?</title>
+<meta name="description" content="An interactive world map of what it would take for each country to reach high income by 2050. It also covers five official government income targets. Pick a country to see the investment and productivity growth it would need, and how often countries have managed that in 25-year periods since 1950. A large world map in blues and grey, red where the growth needed has almost never happened, with a panel for the chosen country where you can change the assumptions, a dot plot of the historical record, a test on the past and a full table. An economics growth explorer, or Solow model map.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap">
+<style>
+/* White, navy and grey. Blues show how common the growth was; red is only for
+   "almost never". One dot is always one past case. */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1826);--ink:light-dark(#14233b,#e9edf4);--soft:light-dark(#566275,#a6b0c0);--line:light-dark(#d8dde5,#2c384b);
+--panel:light-dark(#f2f4f7,#182335);--navy:light-dark(#14294a,#0a111d);--red:light-dark(#b0392f,#e58376);--blue:light-dark(#1f4e8c,#8db4e4);--link:light-dark(#1f4e8c,#9dc0ec);
+--dot:light-dark(#b8c0cc,#465268);--g1:light-dark(#8791a2,#657186);--g2:light-dark(#b3bbc8,#4c586c);--g3:light-dark(#dce0e7,#323e52);
+--m0:light-dark(#bf4a3f,#d9705f);--m1:light-dark(#b9d0ea,#27486f);--m2:light-dark(#86aeda,#3a669b);--m3:light-dark(#4f84bf,#5f8fc8);--m4:light-dark(#27599a,#94b9e4);--m5:light-dark(#122f5c,#d3e3f6);--above:light-dark(#d3d6dc,#3a4456);--none:light-dark(#eceef1,#1d2839);
+--head:Jost,Futura,"Century Gothic",sans-serif;--read:"Source Serif 4",Georgia,serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:48px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 var(--read);overflow-x:clip}
+.wrap{max-width:1240px;margin:auto;padding:0 max(16px,3vw)}
+h1,h2,h3,h4{font-family:var(--head);font-weight:600;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,3.9vw,54px);line-height:1.03;letter-spacing:-.012em}
+h2{font-size:clamp(29px,3.2vw,42px);letter-spacing:-.008em;margin-bottom:14px}
+h3{font-size:22px;margin-bottom:8px}
+p{margin:0 0 12px;max-width:66ch}
+a{color:var(--link);text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+
+/* A coloured field runs to both edges of the screen */
+.bleed{border-image:linear-gradient(var(--field),var(--field)) 0 fill/0/0 100vmax}
+nav{position:sticky;top:0;z-index:4;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:4px 26px;scrollbar-width:none;max-width:none;padding-inline:max(16px,3vw)}
+nav a{flex:none;color:var(--ink);text-decoration:none;font:500 16px/1.2 var(--head);padding:13px 0;min-height:44px}
+nav a:hover{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px}
+header{display:grid;grid-template-columns:minmax(0,2.1fr) minmax(0,1fr);gap:14px 56px;align-items:end;padding:clamp(14px,1.8vw,26px) max(16px,3vw) 6px}
+header p{margin:0;font-size:16.5px;line-height:1.5}
+.stage{container-type:inline-size;position:relative;max-width:max(1000px,min(1720px,calc((100vh - 225px)*2.07)));margin:auto;padding:0 8px}
+.card{position:absolute;left:max(16px,3vw);bottom:10px;width:19%;background:var(--panel);padding:16px}
+.card b{display:block;font:600 27px/1.05 var(--head);margin:14px 0 6px}
+.card p{font-size:15.5px;line-height:1.4;margin:0 0 6px}
+.under{max-width:none;padding-block:8px 30px}.under .small{margin:12px 0 0;max-width:92ch}
+.keyt{font:600 16px/1.3 var(--head);margin:0;max-width:none}
+.key{display:flex;flex-wrap:wrap;gap:6px 18px;font:400 15px/1.3 var(--head);color:var(--soft);margin-top:10px}
+.key span{display:inline-flex;align-items:center;gap:7px}
+.key i{width:16px;height:16px;border-radius:50%;flex:none}
+.key i.sq{border-radius:0}
+label,.lab{font:600 16px/1.2 var(--head);display:block;margin-bottom:7px}
+select{font:500 17px var(--head);height:44px;width:100%;padding:0 10px;border:1px solid var(--soft);border-radius:3px;background:var(--bg);color:var(--ink)}
+svg{display:block;width:100%;height:auto}
+#map path,#map circle{stroke:var(--bg);stroke-width:.7;cursor:pointer}#map .city{stroke-width:.4}#map .city.chosen{stroke:var(--ink);stroke-width:.8}
+#map .hatch{fill:url(#h);pointer-events:none}
+#map .on{stroke:var(--ink);stroke-width:2;fill:none;pointer-events:none}
+
+section{padding:clamp(44px,6vw,84px) 0 0}
+#country{padding-top:0}
+.sub{margin-top:clamp(36px,4.4vw,60px)}
+.duo,.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 56px;align-items:start}
+.chosen{--field:var(--panel);padding:clamp(28px,3.6vw,48px) 0;margin-bottom:clamp(30px,3.6vw,48px)}
+.chosen h2{font-size:clamp(40px,5.6vw,76px);line-height:.95;margin-bottom:18px}
+.say{max-width:44ch;font:500 clamp(21px,2vw,27px)/1.28 var(--head);margin:0 0 14px;text-wrap:pretty}
+.chosen .say{max-width:58ch}
+.nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 36px;margin-top:30px}
+.nums div{display:grid;grid-template-rows:subgrid;grid-row:span 3;align-content:start}
+.nums h3{font-size:17px;line-height:1.2;margin:0;align-self:end}
+.nums b{font:600 clamp(28px,2.5vw,35px)/1.05 var(--head);margin:4px 0 8px;letter-spacing:-.01em}
+.nums p{font-size:15.5px;line-height:1.42;margin:0;color:var(--soft)}
+.ask{margin-top:30px}
+.picks{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:18px 24px}
+.picks>div{display:grid;grid-template-rows:subgrid;grid-row:span 3;gap:0}
+.picks label,.picks .lab{align-self:end;margin-bottom:6px}.picks select{font-size:16px;padding:0 6px;text-overflow:ellipsis}
+.picks p{font-size:14.5px;line-height:1.4;color:var(--soft);margin:7px 0 0}
+.picks .fixed{font:500 16px/44px var(--head);color:var(--ink);margin:0}
+.state{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;min-height:44px;margin-top:20px;padding-top:12px;border-top:1px solid var(--line);font:400 16.5px/1.4 var(--head)}
+.state p{margin:0;max-width:none}.state b{font-weight:600}
+.state button{font:500 16px var(--head);height:44px;padding:0 16px;border:1px solid var(--ink);border-radius:3px;background:var(--bg);color:var(--ink);cursor:pointer}
+.part{display:grid;grid-template-columns:104px minmax(0,1fr) 44px;gap:14px;align-items:center;font:400 16px/1.2 var(--head);margin:7px 0}
+.part b{font-weight:600;text-align:right;font-variant-numeric:tabular-nums}.part.total{border-top:1px solid var(--ink);padding-top:8px;font-weight:600}
+.bar{position:relative;height:24px}.bar i{position:absolute;top:0;height:100%}
+#live .duo h3{margin-bottom:6px}#live details{margin-top:8px}
+.small{font-size:15.5px;line-height:1.5;color:var(--soft)}
+.small b,.small strong{color:var(--ink);font-weight:600}
+.warn{border:1px solid var(--soft);padding:9px 12px;font-size:15.5px;line-height:1.45;margin:0 0 16px;max-width:66ch}
+
+article{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:20px 56px;padding:44px 0 0}
+article h3{font-size:36px;margin-bottom:10px}
+article .warn{margin-top:14px}
+blockquote{margin:0 0 12px;font:500 20px/1.32 var(--head)}
+.read{display:grid;grid-template:auto auto auto 1fr/minmax(0,1fr) 200px;gap:5px 32px;margin-bottom:30px}
+.read h4{font-size:19px;line-height:1.3}.read h4 span{font:400 15.5px/1.45 var(--read);color:var(--soft)}
+.read .n{grid-row:1/span 4;grid-column:2;font-size:15px;color:var(--soft);line-height:1.35}
+.read .n b{display:block;font:600 34px/1 var(--head);color:var(--ink);margin-bottom:5px}
+.read .n strong{color:var(--ink);font-weight:600;display:block;margin-top:4px}
+.cases{display:flex;flex-wrap:wrap;gap:3px;margin-top:9px}
+.cases i{width:9px;height:9px;border-radius:50%;background:var(--blue)}
+.cases.rare i{background:var(--red);width:13px;height:13px}
+.split{display:flex;gap:2px;height:30px;margin:6px 0}
+.split i{display:flex;align-items:center;height:100%;overflow:hidden;font:500 14.5px/1 var(--head);color:var(--ink)}.split i:last-child{color:var(--bg)}
+.split span{flex:none;white-space:nowrap;padding:0 8px}.split .out{visibility:hidden}
+.from{font:500 16px/1.35 var(--head);margin:4px 0 0}
+.thin{display:flex;flex-wrap:wrap;gap:2px 18px;margin:0 0 4px;font:400 15px/1.4 var(--head);color:var(--soft)}.thin i{display:inline-block;width:11px;height:11px;margin-right:6px}.thin .in{display:none}
+
+table{border-collapse:collapse;width:100%;font:400 15.5px/1.35 var(--head);font-variant-numeric:tabular-nums}
+th,td{text-align:right;padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+th:first-child,td:first-child{text-align:left;padding-left:0}
+#gone th,#gone td,#others th,#others td{text-align:left}#gone th:first-child{width:32%}#others th:nth-child(-n+2){width:24%}#others .grp td{padding-top:20px;font-weight:600;border-bottom-color:var(--ink)}
+th{font-weight:600;line-height:1.25;border-bottom:2px solid var(--ink);vertical-align:bottom}
+td .small{font-size:14.5px}
+.scroll{overflow:auto}
+.tall{max-height:560px;border-bottom:2px solid var(--ink)}
+.tall th{position:sticky;top:0;background:var(--bg)}
+.tall td{vertical-align:middle;padding-block:4px}
+.tall td:first-child button{font:500 16px var(--head);background:none;border:0;padding:4px 0;color:var(--link);text-decoration:underline;text-underline-offset:3px;cursor:pointer;text-align:left}
+#tip{position:fixed;pointer-events:none;background:var(--navy);color:#fff;font:400 15px/1.35 var(--head);padding:9px 12px;border:1px solid var(--line);max-width:260px;display:none;z-index:5}
+#dots text,#path text{font:15px var(--head);fill:var(--soft)}
+#dots .name,#path .name{fill:var(--ink);font-weight:600;paint-order:stroke;stroke:var(--bg);stroke-width:6px}
+#dn{max-width:92ch}
+
+ol,ul{margin:0;padding-left:22px;max-width:66ch}li{margin-bottom:10px}
+li::marker{font-family:var(--head);font-weight:600}
+li b{font-family:var(--head);font-weight:600}
+.cal{display:grid;grid-template-columns:172px minmax(0,1fr) 112px;gap:18px;align-items:center;margin:10px 0;font:400 15.5px/1.3 var(--head)}
+.calh{font-weight:600;margin-top:18px;align-items:end}
+.cal b{font-weight:600;font-size:17px}
+.track{height:30px;background:var(--g3)}
+.track i{display:block;height:100%;background:var(--blue)}
+summary{cursor:pointer;color:var(--link);font:500 17px var(--head);padding:10px 0}
+#method{--field:var(--navy);--ink:#f2f5fa;--soft:#b9c5d8;--link:#a9caf3;color:var(--ink);margin-top:clamp(48px,6vw,84px);padding-block:clamp(40px,5vw,70px)}
+#method p{font-size:16.5px}#method .small{font-size:15.5px}
+
+@container(max-width:1170px){.card{position:static;width:auto;margin:10px 8px 14px}}
+@media(max-width:1000px){.picks{grid-template-columns:repeat(2,minmax(0,1fr))}header,.duo{grid-template-columns:minmax(0,1fr)}.nums{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 28px}.nums div{margin-bottom:22px}}
+@media(max-width:860px){.two,article{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:480px){.picks{grid-template-columns:minmax(0,1fr)}.nums{gap:0 18px}.nums b{font-size:24px}.read{grid-template:none/minmax(0,1fr)}.read .n{grid-row:auto;grid-column:1;margin-top:6px}table{font-size:13.5px}th,td{padding:7px 4px}.cal{grid-template-columns:122px minmax(0,1fr) 88px;gap:10px;font-size:14px}.cal b{font-size:15px}}
+</style>
+</head>
+<body>
+<nav aria-label="Sections"><div class="wrap scroll"><a href="#map-top">Map</a><a href="#country">Chosen country</a><a href="#promises">Five promises</a><a href="#track-record">Track record</a><a href="#countries">All countries</a><a href="#method">Method</a></div></nav>
+<div id="map-top">
+<header>
+<h1>For {{RARE}} of {{TESTED}} countries, getting rich by 2050 needs productivity growth that has almost never happened</h1>
+<p>Every country has the same target here: $14,375 of income per person by 2050. That is the World Bank's latest line for high income, set for 2025 incomes, so I start from 2025 incomes too. The colours show what share of past cases had the productivity growth each country needs, where a case is one country over 25 years. None of this is a forecast.</p>
+</header>
+<div class="stage">
+<svg id="map" viewBox="62 -6 934 450" role="img" aria-label="World map coloured by how often the required productivity growth has happened. Use the country list to choose a country by keyboard."><defs><pattern id="h" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="1.5" height="5" fill="var(--bg)"/></pattern></defs></svg>
+<div class="card"><label for="pick">Choose a country</label><select id="pick"></select><div id="quick" aria-live="polite"></div></div>
+</div>
+<div class="wrap under">
+<p class="keyt">Share of past cases with the productivity growth each country needs</p>
+<div class="key" id="key"></div>
+<p class="small">Striped countries are flagged for war, resource wealth, very small size or tax haven status. I still test them, but I don't count their own past cases that began while they were flagged.</p>
+</div>
+</div>
+
+<div class="wrap">
+<section id="country"><div id="panel"></div>
+<div id="live">
+<div class="duo">
+<div><h3>Where the growth in income would come from</h3>
+<p class="small">Percentage points of growth a year, per person, for the country to reach the target.</p>
+<div id="parts"></div>
+<p class="small" style="margin-top:12px">Productivity fills whatever gap the other three leave. Some of the growth under "Capital" comes from productivity too, because higher income means more investment. The parts are rounded, so they may not add up exactly, and they are continuous rates, which puts the total slightly below the usual yearly rate.</p></div>
+<div><h3>Real income per person on the way to the target</h3>
+<p class="small">The country's income in 2025 counts as 1, and the line shows how many times higher it would be each year.</p>
+<svg id="path" role="img"></svg></div>
+</div>
+<h2 class="sub">Which past cases had growth this fast?</h2>
+<p>Each dot is one past case, so one country over 25 years, placed by how fast its productivity grew each year on average. The line marks what the chosen country needs, and the coloured dots to its right had growth at least that fast.</p>
+<svg id="dots" role="img" aria-label="Dot plot of productivity growth in every 25-year period, with the chosen country's requirement marked"></svg>
+<p class="small" id="dn" style="margin-top:10px"></p>
+<div class="two" id="more" style="margin-top:22px;gap:4px 56px"></div>
+<details><summary>See the model year by year</summary>
+<p class="small" style="margin-top:10px">Population and people aged 15 to 64 are UN projections, in millions. Schooling, productivity and real income per person start at 1 in 2025, so 1.50 means 50% higher.</p>
+<div class="scroll tall"><table id="years"><thead><tr><th>Year</th><th>Population</th><th>People aged 15&ndash;64</th><th>Investment, share of GDP</th><th>Capital, in years of GDP</th><th>Schooling per worker</th><th>Productivity</th><th>Real income per person</th></tr></thead><tbody></tbody></table></div>
+</details>
+</div>
+</section>
+
+<section id="promises">
+<h2>What five governments have promised</h2>
+<div class="two" style="margin-bottom:10px">
+<p>These are official income targets, and I checked each one in the original document. The bars split up the yearly growth in income per person that a target needs, in percentage points. The blue part is productivity, the growth that capital, schooling and employment don't explain. On the right, each small dot is one past case with productivity growth that fast.</p>
+<p class="small">Some of the growth under "Capital" comes from productivity, because higher income means more investment. Prices matter as well: <b>nominal</b> prices include inflation and <b>real</b> prices don't, so the same number of dollars is easier to reach in nominal prices. I take inflation of 2% a year out of nominal targets, and where a document doesn't say which it means, I show both. The bars use continuous growth rates, so they come out slightly below the usual yearly rates. The parts are rounded and may not add up exactly.</p>
+</div>
+<article data-iso="RWA"><div><h3>Rwanda</h3><blockquote>By 2050: GDP per capita of over USD 12,476.</blockquote><p class="small"><a href="https://faolex.fao.org/docs/pdf/rwa206937.pdf">Vision 2050</a>, page 10. In real prices (page 35), base year not stated.</p><p class="small">$12,476 matches the World Bank's high-income line for 2015. For the main reading I use the latest line, $14,375, which is measured in GNI although the plan says GDP.</p></div><div class="rows"></div></article>
+<article data-iso="IDN"><div><h3>Indonesia</h3><blockquote lang="id">pendapatan per kapita Indonesia ... sekitar USD23.000-30.300</blockquote><p class="small">"Indonesia's income per person ... about USD 23,000 to 30,300", by 2045. <a href="https://jdih.kemenkoinfra.go.id/index.php/dokumen/file/uu/2024/uu-nomor-59-tahun-2024.pdf">Law 59 of 2024</a>, annex, page 67. It doesn't say whether the dollars are nominal or real, so I show both.</p><p class="small">The law measures income as GNI, and its 2045 deadline leaves 20 years instead of 25.</p></div><div class="rows"></div></article>
+<article data-iso="VNM"><div><h3>Vietnam</h3><blockquote lang="vi">GDP bình quân đầu người theo giá hiện hành đạt khoảng 38.000 USD</blockquote><p class="small">"GDP per person in nominal prices reaches about USD 38,000", by 2050. <a href="https://image.sggp.org.vn/Uploaded/2026/hgubgt/2026_01_10/d60-nq252-nq-sdbsmsd-qhttqg-5412.pdf">Resolution 252/2025/QH15</a>, page 4.</p></div><div class="rows"></div></article>
+<article data-iso="TZA"><div><h3>Tanzania</h3><blockquote>a per capita income of US dollar 7,000</blockquote><p class="small"><a href="https://www.mof.go.tz/uploads/documents/en-1755768684-DIRA%20ya%20Maendeleo%202050%20ENGLISH%20(B5%20Booklet)%20%E2%80%A2%20Fina_250714_221005.pdf">Vision 2050</a>, page 9. It doesn't say whether the dollars are nominal or real, so I show both.</p><p class="small">The plan's own totals don't match: a $1 trillion economy with 118 million people is about $8,500 each.</p></div><div class="rows"></div></article>
+<article data-iso="NGA"><div><h3>Nigeria</h3><blockquote>an end period per capita income of US$33,328 per annum</blockquote><p class="small"><a href="https://faolex.fao.org/docs/pdf/nig217433.pdf">Nigeria Agenda 2050</a>, page 3. In nominal prices: its table on page 42 gives nominal GDP that works out at about $33,300 each.</p><div class="warn"><b>Flagged:</b> war in 9 of the last 10 years. The naira's fall also distorts dollar income: GDP per person fell from $2,139 in 2023 to $1,224 in 2025, while real income per person rose 4%. That makes the first reading look far harder, so I also show the plan's own 2020 starting point.</div></div><div class="rows"></div></article>
+<div class="sub">
+<h3>Targets I left out</h3>
+<p>I chose these five before I had any results. My rule asked for an official document with an income figure in dollars, a deadline from 2040 to 2050, and enough data. When I searched again later, I found other countries that fit it. I haven't worked out what their targets need, so these five are only examples.</p>
+<details><summary>See the other targets</summary>
+<div class="scroll"><table id="others"><thead><tr><th>Country</th><th>Target, income per person</th><th>Where I found it</th></tr></thead><tbody></tbody></table></div>
+<p class="small" style="margin-top:10px">I only checked countries with well-known long-term plans, and some documents wouldn't open, so there may be more.</p>
+</details>
+</div>
+</section>
+
+<section id="track-record">
+<h2>Would this method have worked in the past?</h2>
+<p class="say">I ran the same test from 1990, because what happened next is already known. Countries usually missed the goals that needed rare growth, and reached the ones that needed common growth more often than not.</p>
+<div class="two sub">
+<div>
+<h3 id="exh"></h3>
+<ol id="ex"></ol>
+</div>
+<div>
+<h3>The same question for the five promise countries and South Korea</h3>
+<div class="scroll"><table id="five"><thead><tr><th>Country in 1990</th><th>Productivity growth needed to double income</th><th>Past cases with growth this fast</th><th>Income in 2015, against 1990</th></tr></thead><tbody></tbody></table></div>
+<p class="small" style="margin-top:10px">Here I only count past cases that ended by 1990. Vietnam shows the limits of the method, because its income grew far more than most past cases would suggest.</p>
+<p class="small" id="korea"></p>
+</div>
+</div>
+<div class="sub">
+<h3>All {{GOALS}} goals</h3>
+<p>I gave {{PAST}} countries three goals each: income of 1.5, 2 or 3 times its 1990 level by 2015. Each row groups goals that needed growth about equally common, and the filled part is the share that was reached.</p>
+<div class="cal calh"><span>How common was the growth needed?</span><span></span><span>Goals reached by 2015</span></div>
+<div id="cal"></div>
+<div class="key"><span><i style="background:var(--blue)" class="sq"></i>Reached</span><span><i style="background:var(--g3)" class="sq"></i>Missed</span></div>
+<p style="margin-top:14px">The percentages on the left and right are close: when 30&ndash;50% of past cases had the growth needed, 40% of the goals were reached. That's why I use the share of past cases on the map.</p>
+<p>The Penn World Table has {{PWT}} countries. {{NO_DATA}} of them don't have all the data this test needs, and I left out {{RULED_OUT}} more by applying the map's four flags to 1990, which leaves {{PAST}}.</p>
+<details><summary>See which countries were left out</summary>
+<p class="small" style="margin-top:10px">Many countries in the first group, such as those from the Soviet Union and Yugoslavia, have no data before 1990. A country with more than one flag appears in each of its groups.</p>
+<div class="scroll"><table id="gone"><thead><tr><th>Why it was left out</th><th>Countries</th></tr></thead><tbody></tbody></table></div>
+</details>
+</div>
+<div class="sub">
+<h3>What this test can't show</h3>
+<ul>
+<li>I only tested goals of up to three times income. Many countries on this map need more, and Rwanda needs about seven times.</li>
+<li>The percentages were about right for groups of goals, which says little about the future of any one country.</li>
+<li>People in 1990 knew less than this test does, because I use today's corrected data, which are better than the figures available then.</li>
+</ul>
+</div>
+</section>
+
+<section id="countries">
+<h2>All {{TESTED}} countries</h2>
+<p>The list is alphabetical. Below 5% the counts rest on a handful of countries, so I don't rank those and just write "almost never", or "never" if there are no cases. A minus sign means the country could reach $14,375 even if productivity fell by that much each year.</p>
+<div class="scroll tall"><table id="all"><thead><tr><th>Country</th><th>Income per person in 2025</th><th>Productivity growth needed</th><th>Past cases with growth this fast</th><th>Share of past cases</th></tr></thead><tbody></tbody></table></div>
+</section>
+
+<section id="method" class="bleed">
+<h2>How to read this</h2>
+<div class="two">
+<div>
+<h3>What it means</h3>
+<p>"Productivity" is total factor productivity, the part of growth that capital, schooling and employment can't explain. It is a residual, a measure of what is left unexplained, so a government can't simply decide to raise it.</p>
+<p>Investment and growth affect each other, so read these as scenarios. They don't show what causes what.</p>
+<p>I work out the share of past cases for each country first and then take the average, so countries with long records don't dominate. That's why 51 of 821 cases can be 8% instead of 6%. The cases overlap in time, so the shares are historical frequencies and shouldn't be read as probabilities. The cases and the test both last 25 years. Indonesia's promise only lasts 20, so I compare yearly growth rates.</p>
+</div>
+<div>
+<h3>The model</h3>
+<p>This is a Solow model with human capital, run backwards. It keeps each country's own investment rate and uses UN population projections. Capital's share of income is one third, but you can change that and the other main assumptions for each country.</p>
+<p>Incomes are for 2025. Capital, investment and schooling come from the Penn World Table, which ends in 2023, so I assume capital per unit of output has not changed since then. Starting from 2023 instead, with that year's incomes and high-income line ($14,005), 37 of 88 countries fall in the "almost never" group, against {{RARE}} of {{TESTED}} here.</p>
+<p>The test uses gross national income (GNI), because the World Bank line does. National targets are often set in GDP, so a country's own promise can give slightly different numbers.</p>
+<p>The growth model itself isn't new. The World Bank's <a href="https://www.worldbank.org/LTGM">Long Term Growth Model</a> (Loayza and Pennings, 2022) already runs simulations like these, and it returns the same answer for Rwanda when I give it the same inputs. This page puts every country through one test and compares the answers with history, including a check on how the method would have done from 1990.</p>
+<p>As countries grow richer their prices rise too, so dollar income rises faster than real income. Across countries, 1% more dollar income goes with about 0.77% more real income, and I use that to turn dollar targets into real ones.</p>
+<h3 style="margin-top:20px">Sources</h3>
+<p class="small"><a href="https://www.rug.nl/ggdc/productivity/pwt/">Penn World Table 11.0</a> (Feenstra, Inklaar and Timmer, 2015; CC BY 4.0), World Bank World Development Indicators and income thresholds, UN World Population Prospects 2024, UCDP/PRIO Armed Conflict Dataset 26.1, tax haven list of Hines and Rice (1994). Borders from Natural Earth, which shows who controls territory. In four places I follow the United Nations instead: Western Sahara is separate from Morocco, Crimea is part of Ukraine, Northern Cyprus is part of Cyprus and Somaliland is part of Somalia. Ceuta and Melilla, too small for these outlines, are added as dots in Spain's colour.</p>
+</div>
+</div>
+</section>
+</div>
+<div id="tip"></div>
+<script type="application/json" id="data">/*DATA*/</script>
+<script>
+{
+const D=JSON.parse(document.getElementById('data').textContent),$=i=>document.getElementById(i),NS='http://www.w3.org/2000/svg';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const pct=(v,d=1)=>(v*100).toFixed(d).replace(/^-(0\.?0*)$/,'$1').replace('-','\u2212')+'%';
+const money=v=>'$'+v.toLocaleString('en-US');
+const BANDS=[[.05,'var(--m0)','Almost never (under 5%)'],[.15,'var(--m1)','5\u201315%'],[.3,'var(--m2)','15\u201330%'],[.5,'var(--m3)','30\u201350%'],[.7,'var(--m4)','50\u201370%'],[2,'var(--m5)','70% or more']];
+const colour=i=>D.tested[i]?BANDS.find(b=>D.tested[i].f<b[0])[1]:D.above[i]?'var(--above)':'var(--none)';
+const often=f=>f<.05?'Almost never':pct(f,0),cases=n=>`${n} past ${n===1?'case':'cases'}`,lands=n=>n===1?'1 country':`${n} countries`;
+const need=c=>c.tfp>=0?`${pct(c.tfp)} a year`:`${pct(c.tfp)} a year or better`;
+const el=(n,a,p)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);p.append(e);return e};
+let now='RWA';
+
+// The model from solow.py, so the choices can change the result at once.
+// Everything is relative to the start year: GDP, workers and schooling start at 1.
+const SHARE={'0.30':[.3,3],'1/3':[1/3,2],'0.40':[.4,4],'0.50':[.5,5]};   // capital share, column in the past cases
+const MAIN={target:0,share:'1/3',prices:'rise',invest:'current',school:'cap'};
+const RISE=10,CAP=.01;
+const targetsOf=i=>[{label:'',usd:D.line,income:D.inputs[i].income,end:D.end,e:D.e,measure:'GNI'},...(D.targets[i]||[])];
+const investment=(x,kind,years)=>{
+ if(kind==='higher'){const goal=Math.max(x.s,D.p75);return Array.from({length:years+1},(_,t)=>x.s+(goal-x.s)*Math.min(t/RISE,1))}
+ if(kind==='plan'){const known=new Map([[D.year,x.s],...x.plan]),Y=[...known.keys()];
+  return Array.from({length:years+1},(_,t)=>{const y=D.year+t,k=Y.findIndex(v=>v>=y);if(k<0)return known.get(Y.at(-1));if(Y[k]===y)return known.get(y);
+   const a=Y[k-1],b=Y[k];return known.get(a)+(known.get(b)-known.get(a))*(y-a)/(b-a)})}
+ return Array(years+1).fill(x.s)};
+const run=(x,path,a,h,g)=>{const out=[];let K=x.k,Y=1;const B0=1/K**a;
+ for(let t=0;t<path.length;t++){
+  if(t){K=(1-x.d)*K+path[t-1]*Y;Y=B0*(1+g)**t*K**a*((1+h)**t*x.workers[t]/x.workers[0])**(1-a)}
+  out.push({K,Y,h:(1+h)**t,B:(1+g)**t,perPerson:Y/(x.people[t]/x.people[0])})}
+ return out};
+const solve=(x,path,a,h,M)=>{let low=-.1,high=.3,g;for(let n=0;n<60;n++){g=(low+high)/2;if(run(x,path,a,h,g).at(-1).perPerson<M)low=g;else high=g}return g};
+const countCases=(test,among=D.periods)=>{const by=new Map();let N=0;
+ for(const p of among){const c=by.get(p[0])||[0,0],ok=test(p);c[1]++;if(ok){c[0]++;N++}by.set(p[0],c)}
+ const who=[...by].filter(([,c])=>c[0]).map(([n,c])=>[n,c[0]]).sort((p,q)=>q[1]-p[1]);
+ return{N,P:among.length,C:who.length,who,f:[...by.values()].reduce((s,c)=>s+c[0]/c[1],0)/by.size}};
+const result=(i,o)=>{const x=D.inputs[i],T=targetsOf(i)[o.target],years=T.end-D.year,[a,col]=SHARE[o.share];
+ const M=(T.usd/T.income)**(o.prices==='rise'?T.e:1),h=o.school==='cap'?Math.min(x.h,CAP):x.h;
+ const path=investment(x,o.invest,years),s=path.slice(0,-1).reduce((p,q)=>p+q,0)/years,tfp=solve(x,path,a,h,M),steps=run(x,path,a,h,tfp);
+ const met=p=>p[col]>=tfp&&(o.invest==='current'||p[6]>=s),growth=M**(1/years)-1,n=Math.log(x.people[years]/x.people[0]);
+ const near=D.periods.filter(p=>p[8]>=x.vsUS/2&&p[8]<=x.vsUS*2);
+ return{T,years,M,s,path,tfp,steps,met,col,growth,h,a,...countCases(met),near:near.length?countCases(met,near):{N:0,P:0},income:countCases(p=>p[7]>=growth).N,
+  split:[a*(Math.log(steps.at(-1).K/x.k)-n)/years,(1-a)*Math.log(1+h),(1-a)*(Math.log(x.workers[years]/x.workers[0])-n)/years,Math.log(1+tfp)]}};
+// End of the model
+
+// Map
+const map=$('map'),tip=$('tip');
+const showTip=(e,h)=>{tip.innerHTML=h;tip.style.display='block';const w=tip.offsetWidth,x=e.clientX+14;tip.style.left=Math.max(6,x+w>innerWidth-6?e.clientX-w-14:x)+'px';tip.style.top=Math.min(e.clientY+14,innerHeight-tip.offsetHeight-6)+'px'};
+const hide=()=>tip.style.display='none';
+const brief=i=>{const c=D.tested[i],n=`<b>${esc(D.names[i])}</b><br>`;return c?`${n}Needs productivity growth of ${need(c)}<br>${!c.N?'Never happened':c.f<.05?'Almost never happened':`${pct(c.f,0)} of past cases had it`} (${c.N} of ${D.P})`:D.above[i]?`${n}Already above ${money(D.line)}: income per person was ${money(D.above[i])} in ${D.year}`:`${n}Not enough data to test`};
+const add=(i,tag,at)=>{const e=el(tag,{...at,fill:colour(i)},map);e.addEventListener('pointermove',v=>showTip(v,brief(i)));e.addEventListener('pointerleave',hide);e.addEventListener('click',()=>choose(i));if(D.flags[i]&&D.tested[i])el(tag,{...at,class:'hatch'},map)};
+for(const i in D.paths)add(i,'path',{d:D.paths[i]});
+for(const i in D.dots)add(i,'circle',{cx:D.dots[i][0],cy:D.dots[i][1],r:4.5});
+const ring=el('g',{},map);
+for(const[cx,cy]of D.spanishCities)add('ESP','circle',{cx,cy,r:1.8,class:'city'});
+$('key').innerHTML=BANDS.map(b=>`<span><i style="background:${b[1]}"></i>${b[2]}</span>`).join('')+'<span><i style="background:repeating-linear-gradient(45deg,var(--m3) 0 3px,var(--bg) 3px 5px)"></i>Flagged</span><span><i style="background:var(--above)"></i>Already above</span><span><i style="background:var(--none);border:1px solid var(--line)"></i>No data</span>';
+
+// Country list
+const order=Object.keys(D.tested).sort((a,b)=>D.names[a].localeCompare(D.names[b],'en'));
+$('pick').innerHTML=order.map(i=>`<option value="${i}">${esc(D.names[i])}</option>`).join('');
+$('pick').addEventListener('change',e=>choose(e.target.value));
+
+// The chosen country: five choices, and everything that follows from them
+let opt={...MAIN},R=null;
+const isMain=()=>Object.keys(MAIN).every(k=>opt[k]===MAIN[k]);
+const list=r=>{const w=r.who.map(([n,k])=>`${esc(n)} (${k} ${k===1?'case':'cases'})`);return r.C>14?'':w.length>1?w.slice(0,-1).join(', ')+' and '+w.at(-1):w[0]||''};
+const box=(key,label,options,help)=>`<div>${options.flat().length>1?`<label for="c-${key}">${label}</label>`:`<span class="lab">${label}</span>`}${options.flat().length>1?`<select id="c-${key}" data-key="${key}">${options.map(g=>g[0]?`<optgroup label="${esc(g[0])}">${g[1].join('')}</optgroup>`:g[1].join('')).join('')}</select>`:`<p class="fixed" id="c-${key}">${options[0]}</p>`}<p>${help}</p></div>`;
+const op=(v,t)=>`<option value="${v}">${esc(t)}</option>`;
+const choices=i=>{const x=D.inputs[i],name=esc(D.names[i]),T=D.targets[i],line=`${money(D.line)} by ${D.end}`;
+ const inv=[op('current',`Stays at ${pct(x.s)}`)];if(D.p75>x.s)inv.push(op('higher',`Rises to ${pct(D.p75)} by ${D.year+RISE}`));if(x.plan.length)inv.push(op('plan',`Its plan: ${pct(x.plan.at(-1)[1])} by ${x.plan.at(-1)[0]}`));
+ return box('target','Income target',T?[['Same for every country',[op(0,line)]],["From the government's plan",T.map((t,k)=>op(k+1,t.label.replace(', the latest high-income line',', measured in GDP')))]]:[line],T?`Income per person. The first is the map's test. ${i==='RWA'?`The plan says $12,476, the line for 2015, so the second is that line updated.`:`The others come from ${name}'s plan.`}`:"Income per person. This is the World Bank's line for high income.")
+ +box('share',"Capital's share of income",[['',Object.keys(SHARE).map(a=>op(a,a==='1/3'?'One third':(a*100)+'%'))]],'The part of income that goes to the owners of buildings and machines.')
+ +box('prices','Prices as it gets richer',[['',[op('rise','They rise'),op('same',"They don't rise")]]],'If prices rise too, part of the rise in dollars isn\'t real.')
+ +box('invest','Investment',inv.length>1?[['',inv]]:[`Stays at ${pct(x.s)}`],inv.length>1?'The share of GDP spent on new buildings and machines.':`The share of GDP spent on new buildings and machines. It is already higher than in three quarters of past cases.`)
+ +box('school','Growth in schooling',x.h>CAP?[['',[op('cap',`Slows to ${pct(CAP)} a year`),op('trend',`Stays at ${pct(x.h)} a year`)]]]:[`${pct(x.h)} a year`],x.h>CAP?'Growth in schooling per worker. The higher rate is its trend over 20 years.':x.h>0?'Growth in schooling per worker, as over the last 20 years.':'Schooling per worker has not grown in the last 20 years.')};
+const panel=i=>{const name=esc(D.names[i]),fl=D.flags[i];
+ if(!D.tested[i])return `<div class="chosen bleed"><h2>${name}</h2><p class="say">${D.above[i]?`Income per person was ${money(D.above[i])} in ${D.year}, already above the ${money(D.line)} line, so there is nothing to test.`:'The data needed for this test are missing.'}</p></div>`;
+ return `<div class="chosen bleed"><h2>${name}</h2>${fl?`<div class="warn"><b>Flagged:</b> ${fl.map(esc).join('; ')}. Read this result with extra care.</div>`:''}<p class="say" id="say"></p>
+ <h3 class="ask">Change the assumptions</h3><div class="picks" id="picks">${choices(i)}</div><div class="state" id="state" aria-live="polite"></div><div class="nums" id="nums"></div></div>`};
+const numbers=(r,i)=>{const T=r.T,from=money(Math.round(T.income)),to=money(Math.round(T.usd)),old=/2020 base/.test(T.label),real=/nominal|base/.test(T.label);
+ return `<div><h3>Productivity growth needed</h3><b>${pct(r.tfp)} a year</b><p>${r.tfp>=0?`Growth on top of what capital, schooling and employment explain, every year until ${T.end}.`:`Productivity could fall by this much every year and the country would still reach the target.`}</p></div>
+ <div><h3>Share of past cases with growth this fast</h3><b>${r.N?often(r.f):'Never'}</b><p>${r.N&&r.f<.05?'Under 5%: ':''}${r.N} of ${r.P} cases${opt.invest==='current'?'':', counting only those that also invested this much'}. A case is one country over 25 years. Each country counts equally. This is not a chance of success.</p></div>
+ <div><h3>Rise in real income needed</h3><b>${r.M.toFixed(1)} times</b><p>${T.measure} per person must go from ${from}${old?` (its 2020 income in ${D.year} dollars)`:` in ${D.year}`} to ${to}${real?` in ${D.year} dollars`:''}, or ${(T.usd/T.income).toFixed(1)} times in dollars. ${opt.prices==='rise'?'Part of that is prices rising as a country gets richer.':"With prices that don't rise, all of it has to be real."}</p></div>
+ <div><h3>Investment assumed</h3><b>${pct(r.s)} of GDP</b><p>${opt.invest==='current'?`The country's own average for 2014 to 2023, kept the same until ${T.end}.`:opt.invest==='higher'?`The average until ${T.end}. It rises from ${pct(r.path[0])} over ${RISE} years to a rate that only a quarter of past cases beat.`:`The average until ${T.end}, with the rates written in the government's plan.`}</p></div>`};
+const PARTS=['Capital','Schooling','Employment','Productivity'],points=v=>(v*100).toFixed(1).replace(/^-(0\.0)$/,'$1').replace('-','\u2212');
+const splitBars=r=>{const all=[...r.split,r.split.reduce((p,q)=>p+q,0)],lo=Math.min(0,...all),hi=Math.max(...all),at=v=>(v-lo)/(hi-lo)*100;
+ return all.map((v,k)=>`<div class="part${k===4?' total':''}"><span>${PARTS[k]||'Total'}</span><div class="bar"><i style="left:${at(Math.min(v,0))}%;width:${at(Math.max(v,0))-at(Math.min(v,0))}%;background:var(${k===3?'--blue':k===4?'--soft':'--g2'})"></i></div><b>${points(v)}</b></div>`).join('')};
+const yearTable=(r,x)=>r.steps.map((s,t)=>`<tr><td>${D.year+t}</td><td>${(x.people[t]/1000).toFixed(1)}</td><td>${(x.workers[t]/1000).toFixed(1)}</td><td>${pct(r.path[t])}</td><td>${(s.K/s.Y).toFixed(2)}</td><td>${s.h.toFixed(2)}</td><td>${s.B.toFixed(2)}</td><td>${s.perPerson.toFixed(2)}</td></tr>`).join('');
+const pathChart=()=>{const svg=$('path');svg.replaceChildren();if(!R)return;
+ const W=Math.max(280,svg.clientWidth),H=250,L=44,B=30,right=64,V=R.steps.map(s=>s.perPerson),top=Math.max(...V),step=[.1,.25,.5,1,2,5,10].find(k=>top/k<=6),max=Math.ceil(top/step)*step,X=t=>L+t/R.years*(W-L-right),Y=v=>12+(1-v/max)*(H-B-12);
+ svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.setAttribute('aria-label',`Real income per person rises from 1 in ${D.year} to ${R.M.toFixed(1)} times that in ${R.T.end}`);
+ const text=(x,y,w,a={})=>{el('text',{x,y,...a},svg).textContent=w};
+ for(let v=0;v<=max+1e-9;v+=step){el('line',{x1:L,x2:W-right,y1:Y(v),y2:Y(v),stroke:v?'var(--line)':'var(--soft)'},svg);text(L-8,Y(v)+5,String(+v.toFixed(2)),{'text-anchor':'end'})}
+ for(let t=0;t<=R.years;t+=5)text(X(t),H-8,D.year+t,{'text-anchor':'middle'});
+ el('path',{d:'M'+V.map((v,t)=>`${X(t).toFixed(1)},${Y(v).toFixed(1)}`).join('L'),fill:'none',stroke:'var(--blue)','stroke-width':2.5},svg);
+ el('circle',{cx:X(R.years),cy:Y(V.at(-1)),r:5,fill:'var(--blue)'},svg);text(X(R.years)+11,Y(V.at(-1))+5,`${V.at(-1).toFixed(1)}\u00d7`,{class:'name'});
+ const mark=el('g',{visibility:'hidden'},svg),rule=el('line',{y1:12,y2:H-B,stroke:'var(--soft)'},mark),dot=el('circle',{r:5,fill:'var(--blue)',stroke:'var(--bg)','stroke-width':2},mark),hit=el('rect',{x:L,y:0,width:W-L-right+12,height:H,fill:'transparent'},svg);
+ hit.addEventListener('pointermove',e=>{const b=svg.getBoundingClientRect(),t=Math.max(0,Math.min(R.years,Math.round(((e.clientX-b.left)*W/b.width-L)/(W-L-right)*R.years)));mark.setAttribute('visibility','visible');rule.setAttribute('x1',X(t));rule.setAttribute('x2',X(t));dot.setAttribute('cx',X(t));dot.setAttribute('cy',Y(V[t]));showTip(e,`<b>${D.year+t}</b><br>Real income per person: ${V[t].toFixed(2)} times its ${D.year} level`)});
+ hit.addEventListener('pointerleave',()=>{mark.setAttribute('visibility','hidden');hide()})};
+const update=()=>{const ok=!!D.tested[now];$('live').hidden=!ok;R=ok?result(now,opt):null;
+ if(ok){const r=R,x=D.inputs[now],name=esc(D.names[now]),m=isMain()?r:result(now,MAIN);
+  $('say').innerHTML=`To believe this target, you must believe ${name} invests ${pct(r.s)} of GDP and ${r.tfp>=0?`sustains ${pct(r.tfp)} productivity growth a year for ${r.years} years`:`keeps productivity from falling by more than ${pct(-r.tfp)} a year for ${r.years} years`}. In the historical record, ${opt.invest==='current'?'that productivity growth':'that much of both'} happened in ${r.N} of ${r.P} past cases, across ${lands(r.C)}.`;
+  $('state').innerHTML=isMain()?`<p>These are my main choices, and the map uses them for every country. Change one and everything in this section updates.</p>`:`<p><b>With your choices:</b> ${pct(r.tfp)} a year, ${r.N} of ${r.P} past cases. <b>My main case:</b> ${pct(m.tfp)} a year, ${m.N} of ${m.P}.</p><button type="button" id="back">Back to the main case</button>`;
+  $('nums').innerHTML=numbers(r,now);$('parts').innerHTML=splitBars(r);$('years').tBodies[0].innerHTML=yearTable(r,x);
+  const names=list(r),all=Object.keys(SHARE).flatMap(share=>['rise','same'].flatMap(prices=>['cap','trend'].map(school=>{const T=r.T,h=school==='cap'?Math.min(x.h,CAP):x.h;return solve(x,r.path,SHARE[share][0],h,(T.usd/T.income)**(prices==='rise'?T.e:1))})));
+  $('more').innerHTML=`<p class="small">${r.N===0?`<b>No past case ${opt.invest==='current'?'had productivity growth this fast':'had both this much growth and this much investment'}.</b>`:names?`<b>Countries that did it:</b> ${names}.`:`<b>Countries that did it:</b> ${r.C}, too many to list here.`}</p>
+  <p class="small"><b>Countries that started at a similar income:</b> ${r.near.P?`${r.near.N} of ${r.near.P} past cases did it`:'there are no such cases in the record'}.</p>
+  <p class="small"><b>Looking at income instead of productivity:</b> real income per person must grow ${pct(r.growth)} a year. ${r.income} of ${r.P} past cases had income growth that fast.</p>
+  <p class="small"><b>Across all the choices</b> for capital's share, prices and schooling, with this target and investment, the productivity growth needed runs from ${pct(Math.min(...all))} to ${pct(Math.max(...all))} a year.</p>`}
+ pathChart();draw()};
+const pick=()=>{$('picks')?.querySelectorAll('select').forEach(s=>s.value=String(opt[s.dataset.key]))};
+$('panel').addEventListener('change',e=>{const k=e.target.dataset.key;if(!k)return;opt[k]=k==='target'?+e.target.value:e.target.value;update()});
+$('panel').addEventListener('click',e=>{if(e.target.id!=='back')return;opt={...MAIN};pick();update();$('picks').querySelector('select').focus({preventScroll:true})});
+const quick=i=>{const c=D.tested[i];return c?`<b>${!c.N?'Never':c.f<.05?'Almost never':`${pct(c.f,0)} of past cases`}</b><p>${esc(D.names[i])} needs productivity growth of ${need(c)}. ${c.N} of ${D.P} past cases had growth that fast.</p><p><a href="#country">See the full result</a></p>`:`<b>${esc(D.names[i])}</b><p>${D.above[i]?`Already above the line: income per person was ${money(D.above[i])} in ${D.year}.`:'Not enough data to test.'}</p>`};
+
+// Promise cards
+const and=w=>w.length>1?w.slice(0,-1).join(', ')+' and '+w.at(-1):w[0]||'';
+const PART=['Capital','Schooling','Employment','Productivity'],FILL=['var(--g1)','var(--g2)','var(--g3)','var(--blue)'],pt=v=>(v*100).toFixed(1).replace('-','\u2212');
+const total=r=>r.split.reduce((x,y)=>x+y,0);
+const WIDE=Math.max(...Object.values(D.promises).flat().map(r=>r.split.reduce((x,y)=>x+Math.max(y,0),0)));
+document.querySelectorAll('article').forEach(card=>{const R=D.promises[card.dataset.iso];
+ card.querySelector('.rows').innerHTML=R.map(r=>`<div class="read"><h4>${esc(r.reading)}${/nominal|base/.test(r.reading)?` <span>(${money(r.usd)} in ${D.year} dollars)</span>`:''}<br><span>About as rich as ${esc(and(r.peers))} in ${D.year}</span></h4>
+ <p class="from">Sources of the ${pt(total(r))}% yearly income growth</p>
+ <div class="split" role="img" aria-label="${r.split.map((v,k)=>`${PART[k]} ${pt(v)}`).join(', ')} percentage points a year">${r.split.map((v,k)=>v>0?`<i style="width:${v/WIDE*100}%;background:${FILL[k]}" title="${PART[k]}: ${pt(v)} percentage points of growth a year"><span data-part="${k}">${PART[k]} ${pt(v)}</span></i>`:'').join('')}</div>
+ <p class="thin">${r.split.map((v,k)=>`<span data-part="${k}"><i style="background:${FILL[k]}"></i>${PART[k]} ${pt(v)}${v>0?'':' (slows growth, not drawn)'}</span>`).join('')}</p>
+ ${r.who.length?`<p class="small" style="margin:4px 0 0">Countries that had productivity growth this fast: ${esc(and(r.who))}.</p>`:''}
+ <div class="n"><b>${pct(r.tfp)} a year</b>productivity growth needed, for ${r.years} years<strong>${!r.N?'Never happened':r.f<.05?'Almost never happened':`Growth this fast in ${pct(r.f,0)}`}: ${r.N} of ${D.P} past cases${r.N?`, in ${lands(r.C)}`:''}</strong>${r.N?`<span class="cases${r.f<.05?' rare':''}" role="img" aria-label="${r.N} dots, one for each past case">${'<i></i>'.repeat(r.N)}</span>`:''}</div></div>`).join('')+
+ `<div class="scroll"><table><thead><tr><th>If the country invests</th>${R.map(r=>`<th>${esc(r.reading.replace(', the latest high-income line','').replace(', from the plan\'s 2020 base',', 2020 base'))}</th>`).join('')}</tr></thead><tbody>${[['current','Its current rate'],['plan','What its plan says']].filter(([k])=>R[0].scenarios[k]).map(([k,l])=>`<tr><td>${l}, ${pct(R[0].scenarios[k][0])} of GDP${k==='current'?'':'<br><span class="small">Cases that also invested this much</span>'}</td>${R.map(r=>`<td>needs ${pct(r.scenarios[k][1])} a year<br>${cases(r.scenarios[k][2])}</td>`).join('')}</tr>`).join('')}<tr><td>Its current rate, under all the assumptions tried</td>${R.map(r=>`<td>needs ${pct(r.range[0])} to ${pct(r.range[1])} a year</td>`).join('')}</tr></tbody></table></div>`});
+
+// A part's name goes on its block if it fits, and under the bar if it doesn't.
+const label=bar=>{const under=bar.nextElementSibling;bar.querySelectorAll('span').forEach(t=>{const fits=t.offsetWidth<=t.parentNode.clientWidth;t.classList.toggle('out',!fits);under.querySelector(`[data-part="${t.dataset.part}"]`).classList.toggle('in',fits)})};
+const bars=new ResizeObserver(seen=>seen.forEach(e=>label(e.target)));
+document.querySelectorAll('.split').forEach(bar=>bars.observe(bar));
+document.fonts?.ready.then(()=>document.querySelectorAll('.split').forEach(label));
+
+// Dot plot
+const dots=$('dots'),NAMED=['South Korea','China'],NOTE="I show South Korea and China for every country because they are two well-known cases of fast growth to compare with. Hollow dots aren't counted, because the country was flagged when the period began (at war, resource-rich, very small or a tax haven).";
+const draw=()=>{
+ const W=Math.max(300,dots.clientWidth),r0=R,own=D.names[now],col=r0?r0.col:2,LO=-.07,HI=Math.max(.09,r0?r0.tfp+.015:0),lanes=[own,...NAMED.filter(n=>n!==own)],px=W<520?14:12,X=v=>px+(v-LO)/(HI-LO)*(W-2*px);
+ const r=Math.max(1.35,Math.min(3.1,W/370)),step=r*2.15,bins={};
+ const pts=D.periods.map(p=>{const b=Math.round((X(p[col])-px)/step),k=bins[b]=(bins[b]||0)+1;return[px+b*step,k,p]});
+ const top=Math.max(...Object.values(bins))*step+66,H=top+62+lanes.length*32;
+ dots.setAttribute('viewBox',`0 0 ${W} ${H}`);dots.replaceChildren();
+ const fill=p=>r0&&r0.met(p)?(r0.f<.05?'var(--red)':'var(--blue)'):'var(--dot)';
+ const dot=(x,y,R1,p,out)=>{const e=el('circle',out?{cx:x,cy:y,r:R1,fill:'var(--bg)',stroke:'var(--soft)','stroke-width':1.6,class:'out'}:{cx:x,cy:y,r:R1,fill:fill(p)},dots);e.addEventListener('pointermove',v=>showTip(v,`<b>${esc(p[0])}</b>, ${p[1]}\u2013${p[1]+25}<br>Productivity grew ${pct(p[col])} a year<br>Investment was ${pct(p[6])} of GDP${out?'<br>Not counted: flagged when it began':''}`));e.addEventListener('pointerleave',hide)};
+ for(let v=-.06;v<HI+.001;v+=.03){const end=X(v)>W-px-14;el('line',{x1:X(v),x2:X(v),y1:top,y2:top+5,stroke:'var(--soft)'},dots);const t=el('text',{x:X(v),y:top+21,'text-anchor':end?'end':'middle'},dots);t.textContent=pct(v,0)}
+ el('line',{x1:px,x2:W-px,y1:top,y2:top,stroke:'var(--soft)'},dots);const ax=el('text',{x:W/2,y:top+42,'text-anchor':'middle',class:'name'},dots);ax.textContent='Productivity growth per year, average over 25 years';
+ for(const[x,k,p]of pts)dot(x,top-(k-.5)*step-1,r,p);
+ lanes.forEach((n,j)=>{const y=top+78+j*32,P=D.periods.filter(p=>p[0]===n),Q=D.leftOut.filter(p=>p[0]===n);el('line',{x1:px,x2:W-px,y1:y,y2:y,stroke:'var(--line)'},dots);const t=el('text',{x:px,y:y-7,class:'name'},dots);t.textContent=n===own?`${n}'s own past${P.length||Q.length?'':': no data'}`:n;Q.forEach(p=>dot(X(p[col]),y,4.2,p,true));P.forEach(p=>dot(X(p[col]),y,5,p))});
+ if(r0){const x=X(r0.tfp),half=118,tx=Math.min(W-px-half,Math.max(px+half,x));el('line',{x1:x,x2:x,y1:42,y2:H-4,stroke:'var(--ink)','stroke-width':2},dots);dots.append(ax);[`${own} needs`,`${pct(r0.tfp)} productivity growth a year`].forEach((w,k)=>{const t=el('text',{x:tx,y:16+k*18,'text-anchor':'middle',class:'name'},dots);t.textContent=w});
+ $('dn').innerHTML=`${r0.N} of ${r0.P} past cases had productivity growth this fast${opt.invest==='current'?'':' and invested this much'}, in ${r0.C} of ${D.countries} countries. ${opt.invest==='current'?'':'Grey dots to the right of the line grew fast enough but invested less. '}The rows underneath repeat some of the same dots. ${NOTE}`}};
+const ro=new ResizeObserver(()=>{pathChart();draw()});
+
+// Choose
+const choose=(i,push=true)=>{if(!D.names[i])return;now=i;if(D.tested[i])$('pick').value=i;opt={...MAIN};$('panel').innerHTML=panel(i);pick();$('quick').innerHTML=quick(i);ring.replaceChildren();document.querySelectorAll('#map .city').forEach(c=>c.classList.toggle('chosen',i==='ESP'));if(D.paths[i])el('path',{d:D.paths[i],class:'on'},ring);else if(D.dots[i])el('circle',{cx:D.dots[i][0],cy:D.dots[i][1],r:6,class:'on'},ring);update();if(push)try{history.replaceState(null,'','#'+i)}catch(e){}};
+addEventListener('hashchange',()=>choose(location.hash.slice(1),false));
+
+// The test on the past: starting in 1990, capital share one third
+{const [n,t,f,m,ok]=D.past.five[0];$('exh').textContent=`One example: ${n} in 1990`;
+$('ex').innerHTML=`<li>The goal is to double ${esc(n)}'s income per person by 2015.</li><li>That needs productivity growth of ${pct(t)} a year.</li><li>Up to 1990, ${pct(f,0)} of past cases had growth at least that fast.</li><li>In the end, income reached ${m.toFixed(1)} times its 1990 level, so the goal was ${ok?'reached':'missed'}.</li>`}
+$('five').tBodies[0].innerHTML=D.past.five.map(([n,t,f,m,ok])=>`<tr><td>${esc(n)}</td><td>${pct(t)} a year</td><td>${pct(f,0)}</td><td>${ok?'<b>Doubled</b>':'Did not double'}<br>${m.toFixed(1)} times</td></tr>`).join('');
+{const [n,t,f]=D.past.five.at(-1),[t3,f3,ok]=D.past.koreaTripled;$('korea').textContent=`${n} is a famous case of fast growth, but doubling its income was not a rare goal. Given its investment, schooling and workforce trends in 1990, it could double even if productivity fell by ${pct(-t)} a year. It also ${ok?'tripled':'did not triple'} its income, which needed productivity growth of ${pct(t3)} a year, seen in ${pct(f3,0)} of past cases.`}
+const COMMON=['Almost never seen','Rare','Uncommon','Fairly common','Common','Very common'];
+$('cal').innerHTML=D.past.groups.map(([g,n,r],k)=>{const [lo,hi]=g.replace('%','').split('-');return `<div class="cal"><span><b>${COMMON[k]}</b><br>${k?`${lo}\u2013${hi}%`:`under ${hi}%`} of past cases</span><div class="track" role="img" aria-label="${r} of ${n} goals reached"><i style="width:${r/n*100}%"></i></div><span><b>${pct(r/n,0)}</b><br>${r} of ${n} goals</span></div>`}).join('');
+{const G={fits:'Fit the rule',unconfirmed:"May fit, but I couldn't read the official document",'no figure':'Don\'t fit: no dollar figure'};$('others').tBodies[0].innerHTML=Object.entries(G).map(([g,h])=>`<tr class="grp"><td colspan="3">${esc(h)}</td></tr>`+D.otherTargets.filter(o=>o[1]===g).map(([c,,t,y,s,u,p,n])=>`<tr><td>${esc(c)}</td><td>${t?`${esc(t)} by ${y}`:`By ${y}`}</td><td><a href="${esc(u)}">${esc(s)}</a>${p?`, ${p.includes('-')?'pages':'page'} ${esc(p)}`:''}<br><span class="small">${esc(n)}</span></td></tr>`).join('')).join('')}
+$('gone').tBodies[0].innerHTML=D.dropped.map(([why,who])=>`<tr><td><b>${esc(why)}</b><br><span class="small">${who.length} ${who.length===1?'country':'countries'}</span></td><td>${who.map(esc).join(', ')}</td></tr>`).join('');
+
+// Table
+$('all').tBodies[0].innerHTML=order.map(i=>{const c=D.tested[i];return `<tr><td><button data-i="${i}">${esc(D.names[i])}</button>${D.flags[i]?' (flagged)':''}</td><td>${money(c.gni)}</td><td>${pct(c.tfp)} a year</td><td>${c.N} of ${D.P}</td><td>${c.N?often(c.f):'Never'}</td></tr>`}).join('');
+$('all').addEventListener('click',e=>{const i=e.target.dataset.i;if(i){choose(i);$('country').scrollIntoView()}});
+
+choose(D.names[location.hash.slice(1)]?location.hash.slice(1):'RWA',false);
+ro.observe(dots);
+}
+</script>
+</body>
+</html>

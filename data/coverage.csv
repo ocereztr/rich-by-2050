@@ -1,0 +1,186 @@
+iso,country,model_today,model_and_incomes_today,backtest_1990,backtest_1998,periods_in_record
+ABW,Aruba,False,False,False,False,0
+AGO,Angola,True,True,True,True,7
+AIA,Anguilla,False,False,False,False,0
+ALB,Albania,True,True,True,True,7
+ARE,United Arab Emirates,True,True,True,True,7
+ARG,Argentina,True,True,True,True,11
+ARM,Armenia,True,True,False,False,3
+ATG,Antigua and Barbuda,False,False,False,False,0
+AUS,Australia,True,True,True,True,11
+AUT,Austria,True,True,True,True,11
+AZE,Azerbaijan,False,False,False,False,0
+BDI,Burundi,True,True,True,True,5
+BEL,Belgium,True,True,True,True,11
+BEN,Benin,True,True,True,True,5
+BFA,Burkina Faso,True,True,True,True,9
+BGD,Bangladesh,True,True,True,True,9
+BGR,Bulgaria,True,True,True,True,7
+BHR,Bahrain,True,True,True,True,7
+BHS,Bahamas,False,False,False,False,0
+BIH,Bosnia and Herzegovina,False,False,False,False,0
+BLR,Belarus,False,False,False,False,0
+BLZ,Belize,True,True,True,True,5
+BMU,Bermuda,False,False,False,False,0
+BOL,Bolivia (Plurinational State of),True,True,True,True,11
+BRA,Brazil,True,True,True,True,11
+BRB,Barbados,True,True,True,True,9
+BRN,Brunei Darussalam,True,True,True,True,5
+BTN,Bhutan,False,False,False,False,0
+BWA,Botswana,True,True,True,True,9
+CAF,Central African Republic,True,True,True,True,5
+CAN,Canada,True,True,True,True,11
+CHE,Switzerland,True,True,True,True,11
+CHL,Chile,True,True,True,True,10
+CHN,China,True,True,True,True,10
+CIV,Côte d'Ivoire,True,True,True,True,9
+CMR,Cameroon,True,True,True,True,9
+COD,D.R. of the Congo,True,True,True,True,11
+COG,Congo,True,True,True,True,9
+COL,Colombia,True,True,True,True,11
+COM,Comoros,False,False,False,False,0
+CPV,Cabo Verde,False,False,False,False,0
+CRI,Costa Rica,True,True,True,True,11
+CUW,Curaçao,False,False,False,False,0
+CYM,Cayman Islands,False,False,False,False,0
+CYP,Cyprus,True,True,True,True,11
+CZE,Czechia,True,True,False,False,3
+DEU,Germany,True,True,True,True,11
+DJI,Djibouti,False,False,False,False,0
+DMA,Dominica,False,False,False,False,0
+DNK,Denmark,True,True,True,True,11
+DOM,Dominican Republic,True,True,True,True,10
+DZA,Algeria,True,True,True,True,9
+ECU,Ecuador,True,True,True,True,11
+EGY,Egypt,True,True,True,True,11
+ESP,Spain,True,True,True,True,11
+EST,Estonia,True,True,False,False,3
+ETH,Ethiopia,True,True,True,True,9
+FIN,Finland,True,True,True,True,11
+FJI,Fiji,True,True,True,True,5
+FRA,France,True,True,True,True,11
+GAB,Gabon,True,True,True,True,9
+GBR,United Kingdom,True,True,True,True,11
+GEO,Georgia,False,False,False,False,0
+GHA,Ghana,True,True,True,True,10
+GIN,Guinea,False,False,False,False,0
+GMB,Gambia,True,True,True,True,5
+GNB,Guinea-Bissau,False,False,False,False,0
+GNQ,Equatorial Guinea,False,False,False,False,0
+GRC,Greece,True,True,True,True,10
+GRD,Grenada,False,False,False,False,0
+GTM,Guatemala,True,True,True,True,11
+GUY,Guyana,False,False,False,False,0
+HKG,"China, Hong Kong SAR",True,True,True,True,9
+HND,Honduras,True,True,True,True,7
+HRV,Croatia,True,True,False,False,3
+HTI,Haiti,True,True,True,True,7
+HUN,Hungary,True,True,True,True,7
+IDN,Indonesia,True,True,True,True,9
+IND,India,True,True,True,True,11
+IRL,Ireland,True,True,True,True,11
+IRN,Iran (Islamic Republic of),True,True,True,True,10
+IRQ,Iraq,True,True,True,True,7
+ISL,Iceland,True,True,True,True,11
+ISR,Israel,True,True,True,True,11
+ITA,Italy,True,True,True,True,11
+JAM,Jamaica,True,True,True,True,10
+JOR,Jordan,True,True,True,True,10
+JPN,Japan,True,True,True,True,11
+KAZ,Kazakhstan,True,True,False,False,3
+KEN,Kenya,True,True,True,True,11
+KGZ,Kyrgyzstan,True,True,False,False,3
+KHM,Cambodia,True,True,True,True,7
+KNA,Saint Kitts and Nevis,False,False,False,False,0
+KOR,Republic of Korea,True,True,True,True,10
+KWT,Kuwait,True,False,True,True,7
+LAO,Lao People's DR,True,True,True,True,5
+LBN,Lebanon,False,False,False,False,0
+LBR,Liberia,True,True,True,True,5
+LCA,Saint Lucia,False,False,False,False,0
+LKA,Sri Lanka,True,True,True,True,11
+LSO,Lesotho,True,True,True,True,7
+LTU,Lithuania,True,True,False,False,3
+LUX,Luxembourg,True,True,True,True,11
+LVA,Latvia,True,True,False,False,3
+MAC,"China, Macao SAR",True,True,True,True,5
+MAR,Morocco,True,True,True,True,11
+MDA,Republic of Moldova,True,True,False,False,3
+MDG,Madagascar,True,True,True,True,9
+MDV,Maldives,True,True,True,True,5
+MEX,Mexico,True,True,True,True,11
+MKD,North Macedonia,False,False,False,False,0
+MLI,Mali,True,True,True,True,9
+MLT,Malta,True,True,True,True,10
+MMR,Myanmar,True,True,True,True,8
+MNE,Montenegro,False,False,False,False,0
+MNG,Mongolia,True,True,True,True,5
+MOZ,Mozambique,True,True,True,True,9
+MRT,Mauritania,True,True,True,True,5
+MSR,Montserrat,False,False,False,False,0
+MUS,Mauritius,True,True,True,True,11
+MWI,Malawi,True,True,True,True,10
+MYS,Malaysia,True,True,True,True,10
+NAM,Namibia,True,True,True,True,9
+NER,Niger,True,True,True,True,9
+NGA,Nigeria,True,True,True,True,9
+NIC,Nicaragua,True,True,True,True,5
+NLD,Netherlands,True,True,True,True,11
+NOR,Norway,True,True,True,True,11
+NPL,Nepal,True,True,True,True,5
+NZL,New Zealand,True,True,True,True,11
+OMN,Oman,False,False,False,False,0
+PAK,Pakistan,True,True,True,True,11
+PAN,Panama,True,True,True,True,7
+PER,Peru,True,True,True,True,11
+PHL,Philippines,True,True,True,True,11
+POL,Poland,True,True,True,True,7
+PRT,Portugal,True,True,True,True,11
+PRY,Paraguay,True,True,True,True,10
+PSE,State of Palestine,False,False,False,False,0
+QAT,Qatar,True,True,True,True,7
+ROU,Romania,True,True,True,True,9
+RUS,Russian Federation,True,True,False,False,3
+RWA,Rwanda,True,True,True,True,9
+SAU,Saudi Arabia,True,True,True,True,7
+SDN,Sudan,True,True,True,True,7
+SEN,Senegal,True,True,True,True,9
+SGP,Singapore,True,True,True,True,9
+SLE,Sierra Leone,True,True,True,True,5
+SLV,El Salvador,True,True,True,True,6
+SOM,Somalia,False,False,False,False,0
+SRB,Serbia,True,True,False,False,3
+SSD,South Sudan,False,False,False,False,0
+STP,Sao Tome and Principe,False,False,False,False,0
+SUR,Suriname,False,False,False,False,0
+SVK,Slovakia,True,True,False,False,3
+SVN,Slovenia,True,True,False,False,3
+SWE,Sweden,True,True,True,True,11
+SWZ,Eswatini,True,True,True,True,5
+SXM,Sint Maarten (Dutch part),False,False,False,False,0
+SYC,Seychelles,False,False,False,False,0
+SYR,Syrian Arab Republic,True,False,True,True,9
+TCA,Turks and Caicos Islands,False,False,False,False,0
+TCD,Chad,False,False,False,False,0
+TGO,Togo,True,True,True,True,5
+THA,Thailand,True,True,True,True,11
+TJK,Tajikistan,True,True,False,False,3
+TKM,Turkmenistan,False,False,False,False,0
+TTO,Trinidad and Tobago,True,True,True,True,11
+TUN,Tunisia,True,True,True,True,9
+TUR,Türkiye,True,True,True,True,11
+TWN,Taiwan,True,False,True,True,10
+TZA,U.R. of Tanzania: Mainland,True,True,True,True,9
+UGA,Uganda,True,True,True,True,11
+UKR,Ukraine,True,True,False,False,3
+URY,Uruguay,True,True,True,True,11
+USA,United States,True,True,True,True,11
+UZB,Uzbekistan,False,False,False,False,0
+VCT,St. Vincent and the Grenadines,False,False,False,False,0
+VEN,Venezuela (Bolivarian Republic of),True,False,True,True,11
+VGB,British Virgin Islands,False,False,False,False,0
+VNM,Viet Nam,True,True,True,True,7
+YEM,Yemen,True,False,False,False,3
+ZAF,South Africa,True,True,True,True,11
+ZMB,Zambia,True,True,True,True,10
+ZWE,Zimbabwe,True,True,True,True,10
