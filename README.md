@@ -4,7 +4,9 @@ Several governments have official income targets for 2045 or 2050. This project 
 
 It only describes the past, so it can't tell you whether a target will be met.
 
-To see the results, download `map.html` and open it in a browser. The page has a world map, five government targets and a test of the method, and you can pick any of the 84 countries and change the assumptions. `note.pdf` is a two-page summary.
+**[Open the interactive map](https://ocereztr.github.io/rich-by-2050/map.html)**
+
+The page has a world map, five government targets and a test of the method, and you can pick any of the 84 countries and change the assumptions. There is also a [two-page summary](note.pdf). To use the page offline, download `map.html` and open it in a browser.
 
 ## What it finds
 
@@ -37,32 +39,34 @@ The growth model itself isn't new. The World Bank's [Long Term Growth Model](htt
 
 ## Run it yourself
 
-You need Python 3.12 or newer. The commands are for Windows PowerShell. On Mac or Linux, create the environment with `python3` and use `.venv/bin/python` instead of `.venv\Scripts\python`.
+You need Python 3.12 or newer. The commands are for Windows PowerShell. On Mac or Linux, create the environment with `python3` and use `.venv/bin/python` instead of `.venv\Scripts\python`, and write `src/` instead of `src\`. Run every command from the project's main folder, because the scripts look for `data` there.
 
 Set it up once. The last command downloads about 75 MB:
 
 ```powershell
 python -m venv .venv
 .venv\Scripts\python -m pip install -r requirements.txt
-.venv\Scripts\python download_data.py
+.venv\Scripts\python src\download_data.py
 ```
 
 Then run the scripts in this order, because the later ones use files saved by the earlier ones. They take about four minutes in total:
 
 ```powershell
-.venv\Scripts\python check_data.py
-.venv\Scripts\python flags.py
-.venv\Scripts\python record.py
-.venv\Scripts\python rwanda.py
-.venv\Scripts\python promises.py
-.venv\Scripts\python world.py
-.venv\Scripts\python backtest.py
-.venv\Scripts\python build_map.py
+.venv\Scripts\python src\check_data.py
+.venv\Scripts\python src\flags.py
+.venv\Scripts\python src\record.py
+.venv\Scripts\python src\rwanda.py
+.venv\Scripts\python src\promises.py
+.venv\Scripts\python src\world.py
+.venv\Scripts\python src\backtest.py
+.venv\Scripts\python src\build_map.py
 ```
 
 The World Bank revises its data, so a new download can change the results slightly. `data/sources.csv` lists the files I used, with download dates and checksums.
 
 ## Files
+
+The code is in the `src` folder:
 
 | File | What it does |
 |---|---|
@@ -74,14 +78,15 @@ The World Bank revises its data, so a new download can change the results slight
 | `solow.py` | The growth model |
 | `record.py` | Productivity growth in every past case |
 | `rwanda.py` | The first country, worked through in full |
-| `rwanda.xlsx` | Extra: the Rwanda case as an Excel workbook, with assumptions you can change |
 | `promises.py` | The five official targets |
 | `world.py` | The same test for every country |
 | `backtest.py` | The test starting in 1990, and again in 1998 |
 | `build_map.py` | Puts the results and each country's inputs into `map_template.html` and saves `map.html` |
 | `map_template.html` | The page's text and design, with the growth model in JavaScript so it can run in the browser |
 
-`data/targets.csv` has the exact wording, page and source of each official target. `data/plan_investment.csv` has the investment rates in the governments' own plans. No script creates these two files: the figures were copied from the original documents. `data/targets_left_out.csv` lists targets from other countries, with their sources and what was read.
+The `data` folder has the results and a few inputs. `data/targets.csv` has the exact wording, page and source of each official target. `data/plan_investment.csv` has the investment rates in the governments' own plans. No script creates these two files: the figures were copied from the original documents. `data/targets_left_out.csv` lists targets from other countries, with their sources and what was read.
+
+As an extra, `rwanda.xlsx` is the Rwanda case as an Excel workbook, with assumptions you can change.
 
 ## Limits
 

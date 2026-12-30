@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pandas as pd
 
-RAW = Path(__file__).parent / "data" / "raw"
+RAW = Path("data/raw")
 
 
 def load_pwt(extra=()):

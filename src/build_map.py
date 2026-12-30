@@ -340,7 +340,7 @@ def main():
         "line": HIGH_INCOME_LINE, "year": START,
         "P": len(record), "countries": record["iso"].nunique(),
     }
-    page = open("map_template.html", encoding="utf-8").read()
+    page = open("src/map_template.html", encoding="utf-8").read()
     for mark, value in {"{{RARE}}": rare, "{{TESTED}}": len(tested),
                         "{{ABOVE}}": len(above), "{{GOALS}}": past["goals"],
                         "{{REACHED}}": past["reached"],
